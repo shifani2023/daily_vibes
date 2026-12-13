@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/journal_controller.dart';
-import '../models/journal_entry.dart';
+import '../widgets/entry_card.dart';
+import 'entry_form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -30,38 +31,44 @@ class _HomeScreenState extends State<HomeScreen> {
               : Column(
                   children: [
                     if (c.errorMessage != null)
-                      Text(c.errorMessage!,
-                          style: const TextStyle(color: Colors.red)),
-                    Text('Entries: ${c.totalEntries}'),
-                    Text(c.hasPendingWrites
-                        ? 'Waiting to sync...'
-                        : 'All synced'),
-                    Expanded(
-                      child: ListView(
-                        children: c.entries
-                            .map((e) => ListTile(
-                                  title: Text(e.title),
-                                  subtitle: Text(e.category),
-                                  trailing: Icon(e.isPending
-                                      ? Icons.cloud_upload
-                                      : Icons.cloud_done),
-                                ))
-                            .toList(),
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text(c.errorMessage!,
+                            style: const TextStyle(color: Colors.red)),
                       ),
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        '${c.totalEntries} entries  •  '
+                        '${c.hasPendingWrites ? "Waiting to sync..." : "All synced"}',
+                      ),
+                    ),
+                    Expanded(
+                      child: c.entries.isEmpty
+                          ? const Center(child: Text('No entries yet. Tap +'))
+                          : ListView.builder(
+                              itemCount: c.entries.length,
+                              itemBuilder: (context, i) {
+                                final e = c.entries[i];
+                                return EntryCard(
+                                  entry: e,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => EntryFormScreen(entry: e),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                     ),
                   ],
                 ),
           floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              c.saveEntry(JournalEntry(
-                id: c.newId(),
-                title: 'Test entry',
-                content: 'Hello Firebase',
-                mood: 4,
-                category: 'Movie',
-                date: DateTime.now(),
-              ));
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EntryFormScreen()),
+            ),
             child: const Icon(Icons.add),
           ),
         );
