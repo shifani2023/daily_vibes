@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "983224660983",
+    "project_id": "dailyvibes-f1bde",
+    "storage_bucket": "dailyvibes-f1bde.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:983224660983:android:879c24754383b52dbb74f2",
+        "android_client_info": {
+          "package_name": "com.example.daily_vibes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOM59izN-EHQJJFPvGixgqSyajorgEVeU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
