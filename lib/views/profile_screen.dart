@@ -7,6 +7,7 @@ import '../utils/constants.dart';
 import '../utils/dialogs.dart';
 import '../widgets/image_background.dart';
 import '../widgets/label_panel.dart';
+import '../widgets/profile_photo.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -17,9 +18,6 @@ class ProfileScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     final name = (user?.displayName ?? '').trim();
     final email = user?.email ?? '';
-    final initial = name.isNotEmpty
-        ? name[0].toUpperCase()
-        : (email.isNotEmpty ? email[0].toUpperCase() : '?');
 
     String status;
     String detail;
@@ -56,16 +54,11 @@ class ProfileScreen extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: Colors.white,
-                    child: Text(initial,
-                        style: const TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            color: AppConstants.primary)),
-                  ),
-                  const SizedBox(height: 12),
+                  const ProfilePhoto(radius: 50),
+                  const SizedBox(height: 6),
+                  Text('Tap the photo to change it',
+                      style: AppConstants.photoText(size: 11)),
+                  const SizedBox(height: 10),
                   Text(name.isEmpty ? 'Daily Vibes user' : name,
                       style: AppConstants.photoText(size: 22, bold: true)),
                   const SizedBox(height: 4),
