@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../controllers/journal_controller.dart';
 import '../models/day_group.dart';
 import '../models/journal_entry.dart';
@@ -13,10 +14,28 @@ import 'entry_detail_screen.dart';
 import 'entry_form_screen.dart';
 
 // Shows every entry written on one day. Each entry can be opened,
-// edited or deleted from here.
+// edited, shared or deleted from here.
 class DayScreen extends StatelessWidget {
   final DateTime day;
   const DayScreen({super.key, required this.day});
+
+  // Opens the phone's share sheet (Instagram, Facebook, WhatsApp, etc.)
+  Future<void> _shareEntry(JournalEntry e) async {
+    final text = '${AppConstants.emojiFor(e.mood)} ${e.title}\n'
+        '${e.category} • ${AppConstants.formatDate(e.date)}\n\n'
+        '${e.content}\n\n'
+        'Shared from Daily Vibes';
+    final bytes = e.imageBytes;
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        files: bytes != null
+            ? [XFile.fromData(bytes, mimeType: 'image/jpeg')]
+            : null,
+        fileNameOverrides: bytes != null ? ['daily_vibes.jpg'] : null,
+      ),
+    );
+  }
 
   Future<void> _deleteEntry(BuildContext context, JournalEntry e) async {
     final controller = context.read<JournalController>();
@@ -150,6 +169,7 @@ class DayScreen extends StatelessWidget {
                             MaterialPageRoute(
                                 builder: (_) => EntryFormScreen(entry: e)),
                           ),
+                          onShare: () => _shareEntry(e),
                           onDelete: () => _deleteEntry(context, e),
                         );
                       },

@@ -7,8 +7,9 @@ class EntryCard extends StatelessWidget {
   final JournalEntry entry;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
-  final VoidCallback? onEdit; // when set, a menu with Edit/Delete is shown
+  final VoidCallback? onEdit; // when set, a menu with Edit/Share/Delete is shown
   final VoidCallback? onDelete;
+  final VoidCallback? onShare;
 
   const EntryCard({
     super.key,
@@ -17,6 +18,7 @@ class EntryCard extends StatelessWidget {
     this.onLongPress,
     this.onEdit,
     this.onDelete,
+    this.onShare,
   });
 
   @override
@@ -24,7 +26,7 @@ class EntryCard extends StatelessWidget {
     final color = AppConstants.colorFor(entry.category);
     final icon = AppConstants.iconFor(entry.category);
     final bytes = entry.imageBytes;
-    final showMenu = onEdit != null || onDelete != null;
+    final showMenu = onEdit != null || onDelete != null || onShare != null;
 
     return Card(
       elevation: 0,
@@ -126,25 +128,37 @@ class EntryCard extends StatelessWidget {
                   icon: const Icon(Icons.more_vert, color: Colors.grey),
                   onSelected: (v) {
                     if (v == 'edit') onEdit?.call();
+                    if (v == 'share') onShare?.call();
                     if (v == 'delete') onDelete?.call();
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Row(children: [
-                        Icon(Icons.edit_outlined),
-                        SizedBox(width: 10),
-                        Text('Edit'),
-                      ]),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(children: [
-                        Icon(Icons.delete_outline, color: Colors.red),
-                        SizedBox(width: 10),
-                        Text('Delete', style: TextStyle(color: Colors.red)),
-                      ]),
-                    ),
+                  itemBuilder: (context) => [
+                    if (onEdit != null)
+                      const PopupMenuItem(
+                        value: 'edit',
+                        child: Row(children: [
+                          Icon(Icons.edit_outlined),
+                          SizedBox(width: 10),
+                          Text('Edit'),
+                        ]),
+                      ),
+                    if (onShare != null)
+                      const PopupMenuItem(
+                        value: 'share',
+                        child: Row(children: [
+                          Icon(Icons.share_outlined),
+                          SizedBox(width: 10),
+                          Text('Share'),
+                        ]),
+                      ),
+                    if (onDelete != null)
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Row(children: [
+                          Icon(Icons.delete_outline, color: Colors.red),
+                          SizedBox(width: 10),
+                          Text('Delete', style: TextStyle(color: Colors.red)),
+                        ]),
+                      ),
                   ],
                 ),
             ],
