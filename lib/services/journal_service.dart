@@ -23,6 +23,5 @@ class JournalService {
       );
 
   // DELETE
-  Future<void> delete(String uid, String id) =>
-      _col(uid).doc(id).delete();
+  Future<void> delete(String uid, String id) => _col(uid).doc(id).delete();
 }

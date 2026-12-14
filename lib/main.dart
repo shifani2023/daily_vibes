@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'controllers/auth_controller.dart';
+import 'controllers/journal_controller.dart';
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
 import 'services/journal_service.dart';
-import 'controllers/journal_controller.dart';
-import 'views/home_screen.dart';
+import 'utils/constants.dart';
+import 'views/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,19 +27,21 @@ class DailyVibesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => JournalController(
-        auth: AuthService(),
-        service: JournalService(),
-      ),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthController(AuthService())),
+        ChangeNotifierProvider(
+            create: (_) => JournalController(service: JournalService())),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Daily Vibes',
         theme: ThemeData(
-          colorSchemeSeed: Colors.deepPurple,
+          colorSchemeSeed: AppConstants.primary,
           useMaterial3: true,
+          scaffoldBackgroundColor: AppConstants.background,
         ),
-        home: const HomeScreen(),
+        home: const AuthGate(),
       ),
     );
   }

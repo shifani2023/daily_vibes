@@ -1,30 +1,120 @@
 import 'package:flutter/material.dart';
 import '../models/journal_entry.dart';
-import 'mood_selector.dart';
+import '../utils/constants.dart';
 
+// CUSTOM COMPONENT: one journal entry in a list
 class EntryCard extends StatelessWidget {
   final JournalEntry entry;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
-  const EntryCard({super.key, required this.entry, required this.onTap});
+  const EntryCard({
+    super.key,
+    required this.entry,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final d = entry.date;
+    final color = AppConstants.colorFor(entry.category);
+    final icon = AppConstants.iconFor(entry.category);
+    final bytes = entry.imageBytes;
+
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: ListTile(
+      elevation: 0,
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: InkWell(
         onTap: onTap,
-        leading: Text(
-          MoodSelector.emojiFor(entry.mood),
-          style: const TextStyle(fontSize: 32),
-        ),
-        title: Text(entry.title,
-            maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${entry.category}  •  ${d.day}/${d.month}/${d.year}'),
-        trailing: Icon(
-          entry.isPending ? Icons.cloud_upload : Icons.cloud_done,
-          color: entry.isPending ? Colors.orange : Colors.green,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: bytes != null
+                    ? Image.memory(
+                        bytes,
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        cacheWidth: 200,
+                        gaplessPlayback: true,
+                      )
+                    : Container(
+                        width: 72,
+                        height: 72,
+                        color: color.withValues(alpha: 0.15),
+                        child: Icon(icon, color: color, size: 32),
+                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(icon, size: 14, color: color),
+                        const SizedBox(width: 4),
+                        Text(
+                          entry.category,
+                          style: TextStyle(
+                              color: color,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            AppConstants.formatDate(entry.date),
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      entry.content,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.grey.shade700),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(AppConstants.emojiFor(entry.mood),
+                      style: const TextStyle(fontSize: 26)),
+                  const SizedBox(height: 4),
+                  Icon(
+                    entry.isPending
+                        ? Icons.cloud_upload_outlined
+                        : Icons.cloud_done_outlined,
+                    size: 16,
+                    color: entry.isPending ? Colors.orange : Colors.green,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
