@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/journal_controller.dart';
 import '../utils/constants.dart';
+import '../widgets/day_card.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/entry_card.dart';
-import 'entry_detail_screen.dart';
+import '../widgets/image_background.dart';
+import '../widgets/label_panel.dart';
+import 'day_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onSeeAll;
@@ -15,20 +17,15 @@ class HomeScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
+        color: Colors.grey.shade800.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           Icon(icon, color: Colors.white, size: 22),
           const SizedBox(height: 6),
-          Text(value,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold)),
-          Text(label,
-              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Text(value, style: AppConstants.photoText(size: 22, bold: true)),
+          Text(label, style: AppConstants.photoText(size: 12)),
         ],
       ),
     );
@@ -56,170 +53,162 @@ class HomeScreen extends StatelessWidget {
 
     final hasEntries = c.totalEntries > 0;
     final avg = c.averageMood;
+    final recent = c.recentDays;
 
-    return Scaffold(
-      backgroundColor: AppConstants.background,
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 100),
-        children: [
-          // ---------- Gradient header ----------
-          Container(
-            padding: EdgeInsets.fromLTRB(
-                20, MediaQuery.of(context).padding.top + 20, 20, 24),
-            decoration: const BoxDecoration(
-              gradient: AppConstants.mainGradient,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+    return ImageBackground(
+      image: AppConstants.imgHome,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(
+              16, MediaQuery.of(context).padding.top + 16, 16, 100),
+          children: [
+            LabelPanel(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('$greeting 👋',
+                      style: AppConstants.photoText(size: 26, bold: true)),
+                  const SizedBox(height: 4),
+                  Text(AppConstants.formatDate(DateTime.now()),
+                      style: AppConstants.photoText()),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 12),
+            Row(
               children: [
-                Text('$greeting 👋',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text(AppConstants.formatDate(DateTime.now()),
-                    style: const TextStyle(color: Colors.white70)),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                        child: _miniStat(Icons.menu_book_rounded,
-                            '${c.totalEntries}', 'Entries')),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: _miniStat(Icons.date_range_rounded,
-                            '${c.entriesThisWeek}', 'This week')),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: _miniStat(Icons.local_fire_department_rounded,
-                            '${c.streak}', 'Day streak')),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(syncIcon, color: Colors.white, size: 16),
-                      const SizedBox(width: 6),
-                      Text(syncText,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 12)),
-                    ],
-                  ),
-                ),
+                Expanded(
+                    child: _miniStat(Icons.menu_book_rounded,
+                        '${c.totalEntries}', 'Entries')),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: _miniStat(Icons.date_range_rounded,
+                        '${c.entriesThisWeek}', 'This week')),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: _miniStat(Icons.local_fire_department_rounded,
+                        '${c.streak}', 'Day streak')),
               ],
             ),
-          ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade800.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(syncIcon, color: Colors.white, size: 16),
+                    const SizedBox(width: 6),
+                    Text(syncText, style: AppConstants.photoText(size: 12)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (c.errorMessage != null)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(c.errorMessage!,
+                    style: TextStyle(color: Colors.red.shade700)),
+              ),
 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (c.errorMessage != null)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(c.errorMessage!,
-                        style: TextStyle(color: Colors.red.shade700)),
-                  ),
-
-                // ---------- Average mood ----------
-                Card(
-                  elevation: 0,
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Text(hasEntries ? AppConstants.emojiFor(avg.round()) : '🙂',
-                            style: const TextStyle(fontSize: 44)),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Your average mood',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 2),
-                              Text(
-                                hasEntries
-                                    ? '${AppConstants.labelFor(avg.round())} (${avg.toStringAsFixed(1)} out of 5)'
-                                    : 'Add your first entry to see your mood',
-                                style: const TextStyle(color: Colors.grey),
-                              ),
-                              const SizedBox(height: 8),
-                              LinearProgressIndicator(
-                                value: hasEntries ? avg / 5 : 0,
-                                minHeight: 8,
-                                borderRadius: BorderRadius.circular(8),
-                                color: AppConstants.primary,
-                                backgroundColor: const Color(0xFFEDE9FF),
-                              ),
-                            ],
+            // ---------- Average mood ----------
+            Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Text(hasEntries ? AppConstants.emojiFor(avg.round()) : '🙂',
+                        style: const TextStyle(fontSize: 44)),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Your average mood',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 2),
+                          Text(
+                            hasEntries
+                                ? '${AppConstants.labelFor(avg.round())} (${avg.toStringAsFixed(1)} out of 5)'
+                                : 'Add your first entry to see your mood',
+                            style: const TextStyle(color: Colors.grey),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: hasEntries ? avg / 5 : 0,
+                            minHeight: 8,
+                            borderRadius: BorderRadius.circular(8),
+                            color: AppConstants.primary,
+                            backgroundColor: const Color(0xFFEDE9FF),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // ---------- Recent entries ----------
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Recent entries',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                    TextButton(
-                        onPressed: onSeeAll, child: const Text('See all')),
                   ],
                 ),
-                const SizedBox(height: 6),
-                if (c.isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (c.recent.isEmpty)
-                  const EmptyState(
-                    icon: Icons.edit_note_rounded,
-                    title: 'No entries yet',
-                    subtitle:
-                        'Tap New entry to log a movie, song, meal or outing.',
-                  )
-                else
-                  ...c.recent.map((e) => EntryCard(
-                        entry: e,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) =>
-                                  EntryDetailScreen(entryId: e.id)),
-                        ),
-                      )),
-              ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+
+            // ---------- Recent days ----------
+            LabelPanel(
+              padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Recent days',
+                      style: AppConstants.photoText(size: 18, bold: true)),
+                  TextButton(
+                    onPressed: onSeeAll,
+                    child: Text('See all',
+                        style: AppConstants.photoText(bold: true)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (c.isLoading)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(
+                    child: CircularProgressIndicator(color: Colors.white)),
+              )
+            else if (recent.isEmpty)
+              const EmptyState(
+                icon: Icons.edit_note_rounded,
+                title: 'No entries yet',
+                subtitle: 'Tap New entry to log a movie, song, meal or outing.',
+              )
+            else
+              ...recent.map((g) => DayCard(
+                    group: g,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => DayScreen(day: g.day)),
+                    ),
+                  )),
+          ],
+        ),
       ),
     );
   }

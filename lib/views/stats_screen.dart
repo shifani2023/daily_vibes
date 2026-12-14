@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../controllers/journal_controller.dart';
 import '../utils/constants.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/image_background.dart';
+import '../widgets/label_panel.dart';
 import '../widgets/stat_tile.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -13,21 +15,42 @@ class StatsScreen extends StatelessWidget {
     final c = context.watch<JournalController>();
     final total = c.totalEntries;
 
-    return Scaffold(
-      backgroundColor: AppConstants.background,
-      appBar: AppBar(
-        title: const Text('Insights',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: AppConstants.background,
-        surfaceTintColor: Colors.transparent,
+    return ImageBackground(
+      image: AppConstants.imgInsights,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                  16, MediaQuery.of(context).padding.top + 16, 16, 12),
+              child: LabelPanel(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Insights',
+                        style: AppConstants.photoText(size: 26, bold: true)),
+                    const SizedBox(height: 2),
+                    Text('Your mood and habits at a glance',
+                        style: AppConstants.photoText()),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: total == 0
+                  ? const EmptyState(
+                      icon: Icons.insights_rounded,
+                      title: 'No insights yet',
+                      subtitle:
+                          'Add a few entries and your mood and habits show up here.',
+                    )
+                  : _buildStats(c, total),
+            ),
+          ],
+        ),
       ),
-      body: total == 0
-          ? const EmptyState(
-              icon: Icons.insights_rounded,
-              title: 'No insights yet',
-              subtitle: 'Add a few entries and your mood and habits show up here.',
-            )
-          : _buildStats(c, total),
     );
   }
 

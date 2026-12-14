@@ -10,6 +10,13 @@ class AppConstants {
     end: Alignment.bottomRight,
   );
 
+  // ---- Image files (inside assets/images/) ----
+  static const String imgLogin = 'assets/images/login.jpg';
+  static const String imgHome = 'assets/images/1.png';
+  static const String imgJournal = 'assets/images/2.png';
+  static const String imgInsights = 'assets/images/3.jpg';
+  static const String imgProfile = 'assets/images/3.png';
+
   // ---- Categories ----
   static const List<String> categories = [
     'Movie', 'Music', 'Food', 'Outing', 'Workout', 'Game', 'Other'
@@ -48,13 +55,32 @@ class AppConstants {
   static String labelFor(int m) => moodLabels[m.clamp(1, 5) - 1];
 
   // ---- Dates ----
-  static String formatDate(DateTime d) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
-  }
+  static const List<String> months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+  static const List<String> weekdaysLong = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+    'Friday', 'Saturday', 'Sunday'
+  ];
+
+  static String monthShort(int m) => months[m - 1];
+  static String weekdayLong(DateTime d) => weekdaysLong[d.weekday - 1];
+  static String formatDate(DateTime d) =>
+      '${d.day} ${months[d.month - 1]} ${d.year}';
+
+  // ---- Text that sits on top of a photo (white with a small grey shadow) ----
+  static const List<Shadow> textShadow = [
+    Shadow(color: Color(0xAA424242), blurRadius: 4, offset: Offset(0, 1)),
+  ];
+
+  static TextStyle photoText({double size = 14, bool bold = false}) =>
+      TextStyle(
+        color: Colors.white,
+        fontSize: size,
+        fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+        shadows: textShadow,
+      );
 
   // ---- Text field style ----
   static InputDecoration inputDec(String label, IconData? icon,

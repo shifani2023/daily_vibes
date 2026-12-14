@@ -10,7 +10,8 @@ import '../widgets/mood_selector.dart';
 
 class EntryFormScreen extends StatefulWidget {
   final JournalEntry? entry; // null = add new, not null = edit
-  const EntryFormScreen({super.key, this.entry});
+  final DateTime? initialDate; // used when adding to a chosen day
+  const EntryFormScreen({super.key, this.entry, this.initialDate});
 
   @override
   State<EntryFormScreen> createState() => _EntryFormScreenState();
@@ -40,6 +41,10 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       _date = e.date;
       _imageBase64 = e.imageBase64;
       _imageBytes = e.imageBytes;
+    } else if (widget.initialDate != null) {
+      final d = widget.initialDate!;
+      final now = DateTime.now();
+      _date = DateTime(d.year, d.month, d.day, now.hour, now.minute, now.second);
     }
   }
 
@@ -116,7 +121,10 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) {
+      setState(() => _date = DateTime(picked.year, picked.month, picked.day,
+          _date.hour, _date.minute, _date.second));
+    }
   }
 
   void _save() {

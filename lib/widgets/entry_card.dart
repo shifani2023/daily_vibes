@@ -7,12 +7,16 @@ class EntryCard extends StatelessWidget {
   final JournalEntry entry;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onEdit; // when set, a menu with Edit/Delete is shown
+  final VoidCallback? onDelete;
 
   const EntryCard({
     super.key,
     required this.entry,
     required this.onTap,
     this.onLongPress,
+    this.onEdit,
+    this.onDelete,
   });
 
   @override
@@ -20,6 +24,7 @@ class EntryCard extends StatelessWidget {
     final color = AppConstants.colorFor(entry.category);
     final icon = AppConstants.iconFor(entry.category);
     final bytes = entry.imageBytes;
+    final showMenu = onEdit != null || onDelete != null;
 
     return Card(
       elevation: 0,
@@ -69,12 +74,15 @@ class EntryCard extends StatelessWidget {
                       children: [
                         Icon(icon, size: 14, color: color),
                         const SizedBox(width: 4),
-                        Text(
-                          entry.category,
-                          style: TextStyle(
-                              color: color,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
+                        Flexible(
+                          child: Text(
+                            entry.category,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: color,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -113,6 +121,32 @@ class EntryCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (showMenu)
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert, color: Colors.grey),
+                  onSelected: (v) {
+                    if (v == 'edit') onEdit?.call();
+                    if (v == 'delete') onDelete?.call();
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Row(children: [
+                        Icon(Icons.edit_outlined),
+                        SizedBox(width: 10),
+                        Text('Edit'),
+                      ]),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(children: [
+                        Icon(Icons.delete_outline, color: Colors.red),
+                        SizedBox(width: 10),
+                        Text('Delete', style: TextStyle(color: Colors.red)),
+                      ]),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

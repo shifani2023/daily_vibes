@@ -48,6 +48,17 @@ class JournalEntry {
     );
   }
 
+  // Same entry moved to a different day
+  JournalEntry withDate(DateTime d) => JournalEntry(
+        id: id,
+        title: title,
+        content: content,
+        mood: mood,
+        category: category,
+        date: d,
+        imageBase64: imageBase64,
+      );
+
   Map<String, dynamic> toMap() => {
         'title': title,
         'content': content,

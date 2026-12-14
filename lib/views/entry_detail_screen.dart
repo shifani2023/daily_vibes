@@ -134,16 +134,36 @@ class EntryDetailScreen extends StatelessWidget {
                         backgroundColor: color.withValues(alpha: 0.12),
                         side: BorderSide.none,
                       ),
-                      Chip(
-                        avatar: const Icon(Icons.calendar_today_outlined,
-                            size: 16),
+                      ActionChip(
+                        avatar: const Icon(Icons.edit_calendar_outlined,
+                            size: 18),
                         label: Text(AppConstants.formatDate(entry.date)),
                         backgroundColor: Colors.white,
                         side: BorderSide.none,
+                        onPressed: () async {
+                          final controller = context.read<JournalController>();
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: entry.date,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked == null) return;
+                          controller.saveEntry(entry.withDate(DateTime(
+                              picked.year,
+                              picked.month,
+                              picked.day,
+                              entry.date.hour,
+                              entry.date.minute,
+                              entry.date.second)));
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 6),
+                  const Text('Tap the date to move this entry to another day.',
+                      style: TextStyle(color: Colors.grey, fontSize: 12)),
+                  const SizedBox(height: 14),
                   Card(
                     elevation: 0,
                     color: Colors.white,

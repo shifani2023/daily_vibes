@@ -37,6 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: AuthBackground(
+        image: AppConstants.imgLogin,
         child: Column(
           children: [
             const AuthHeader(subtitle: 'Your entertainment & lifestyle journal'),

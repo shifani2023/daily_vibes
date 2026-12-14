@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../models/day_group.dart';
 import '../models/journal_entry.dart';
 import '../services/journal_service.dart';
 
@@ -17,6 +18,7 @@ class JournalController extends ChangeNotifier {
   String? errorMessage;
   String searchQuery = '';
   String selectedCategory = 'All';
+  DateTime? filterDate; // set from the calendar button
 
   // Start listening to this user's entries
   void start(String uid) {
@@ -48,12 +50,17 @@ class JournalController extends ChangeNotifier {
     isLoading = true;
     searchQuery = '';
     selectedCategory = 'All';
+    filterDate = null;
     notifyListeners();
   }
 
   // ---------- Search and filter ----------
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
   List<JournalEntry> get filtered {
     final q = searchQuery.toLowerCase();
+    final fd = filterDate;
     return entries.where((e) {
       final matchesText = q.isEmpty ||
           e.title.toLowerCase().contains(q) ||
@@ -61,7 +68,8 @@ class JournalController extends ChangeNotifier {
           e.category.toLowerCase().contains(q);
       final matchesCategory =
           selectedCategory == 'All' || e.category == selectedCategory;
-      return matchesText && matchesCategory;
+      final matchesDate = fd == null || _sameDay(e.date, fd);
+      return matchesText && matchesCategory && matchesDate;
     }).toList();
   }
 
@@ -75,9 +83,40 @@ class JournalController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- Dashboard numbers ----------
-  List<JournalEntry> get recent => entries.take(3).toList();
+  void setDate(DateTime? d) {
+    filterDate = d;
+    notifyListeners();
+  }
 
+  // ---------- Grouping: one item per day ----------
+  List<DayGroup> _group(List<JournalEntry> list) {
+    final map = <DateTime, List<JournalEntry>>{};
+    for (final e in list) {
+      final key = DateTime(e.date.year, e.date.month, e.date.day);
+      map.putIfAbsent(key, () => []).add(e);
+    }
+    final groups = map.entries.map((m) => DayGroup(m.key, m.value)).toList();
+    groups.sort((a, b) => b.day.compareTo(a.day));
+    return groups;
+  }
+
+  // Days that match the current filters
+  List<DayGroup> get dayGroups => _group(filtered);
+
+  // Every day that has entries
+  List<DayGroup> get allDays => _group(entries);
+
+  List<DayGroup> get recentDays => allDays.take(3).toList();
+
+  int get totalDays => allDays.length;
+
+  List<JournalEntry> entriesForDay(DateTime day) {
+    final list = entries.where((e) => _sameDay(e.date, day)).toList();
+    list.sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  // ---------- Dashboard numbers ----------
   int get totalEntries => entries.length;
 
   double get averageMood => entries.isEmpty
@@ -135,7 +174,7 @@ class JournalController extends ChangeNotifier {
     }));
   }
 
-  // DELETE
+  // DELETE one entry
   void deleteEntry(String id) {
     final uid = _uid;
     if (uid == null) return;
@@ -143,6 +182,13 @@ class JournalController extends ChangeNotifier {
       errorMessage = 'Could not delete: $err';
       notifyListeners();
     }));
+  }
+
+  // DELETE every entry of one day
+  void deleteDay(DateTime day) {
+    for (final e in entriesForDay(day)) {
+      deleteEntry(e.id);
+    }
   }
 
   @override

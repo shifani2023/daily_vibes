@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
+import 'label_panel.dart';
 
-// Purple gradient background used by the login and register screens
+// Gradient background (with an optional photo) for login and register
 class AuthBackground extends StatelessWidget {
   final Widget child;
-  const AuthBackground({super.key, required this.child});
+  final String? image; // optional photo behind everything
+  const AuthBackground({super.key, required this.child, this.image});
 
   @override
   Widget build(BuildContext context) {
+    final img = image;
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: const BoxDecoration(gradient: AppConstants.mainGradient),
+      decoration: BoxDecoration(
+        gradient: AppConstants.mainGradient,
+        image: img == null
+            ? null
+            : DecorationImage(image: AssetImage(img), fit: BoxFit.cover),
+      ),
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -32,24 +40,28 @@ class AuthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.2),
-            shape: BoxShape.circle,
+        LabelPanel(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.auto_stories_rounded,
+                    size: 40, color: Colors.white),
+              ),
+              const SizedBox(height: 10),
+              Text('Daily Vibes',
+                  style: AppConstants.photoText(size: 32, bold: true)),
+              const SizedBox(height: 4),
+              Text(subtitle, style: AppConstants.photoText()),
+            ],
           ),
-          child: const Icon(Icons.auto_stories_rounded,
-              size: 44, color: Colors.white),
         ),
-        const SizedBox(height: 12),
-        const Text(
-          'Daily Vibes',
-          style: TextStyle(
-              color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 4),
-        Text(subtitle, style: const TextStyle(color: Colors.white70)),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
       ],
     );
   }
