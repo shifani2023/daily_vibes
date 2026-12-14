@@ -1,17 +1,24 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../controllers/event_controller.dart';
 import '../controllers/journal_controller.dart';
 import '../utils/constants.dart';
 import '../widgets/day_card.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/event_card.dart';
 import '../widgets/image_background.dart';
 import '../widgets/label_panel.dart';
 import 'day_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onSeeAll;
-  const HomeScreen({super.key, required this.onSeeAll});
+  final VoidCallback onSeeEvents;
+  const HomeScreen({
+    super.key,
+    required this.onSeeAll,
+    required this.onSeeEvents,
+  });
 
   Widget _miniStat(IconData icon, String value, String label) {
     return Container(
@@ -34,6 +41,8 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<JournalController>();
+    final ev = context.watch<EventController>();
+    final upcomingEvents = ev.upcoming.take(3).toList();
     final name = FirebaseAuth.instance.currentUser?.displayName ?? '';
     final firstName = name.trim().isEmpty ? '' : name.trim().split(' ').first;
     final greeting = firstName.isEmpty ? 'Hello there' : 'Hello, $firstName';
@@ -125,6 +134,45 @@ class HomeScreen extends StatelessWidget {
                 child: Text(c.errorMessage!,
                     style: TextStyle(color: Colors.red.shade700)),
               ),
+
+            // ---------- Upcoming events ----------
+            LabelPanel(
+              padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Upcoming',
+                      style: AppConstants.photoText(size: 18, bold: true)),
+                  TextButton(
+                    onPressed: onSeeEvents,
+                    child: Text('See all',
+                        style: AppConstants.photoText(bold: true)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (upcomingEvents.isEmpty)
+              Card(
+                elevation: 0,
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: ListTile(
+                  leading: const Icon(Icons.event_available_rounded,
+                      color: AppConstants.primary),
+                  title: const Text('No upcoming events'),
+                  subtitle: const Text('Add a show, party or outing'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: onSeeEvents,
+                ),
+              )
+            else
+              ...upcomingEvents.map((e) => EventCard(
+                    event: e,
+                    onTap: onSeeEvents,
+                  )),
+            const SizedBox(height: 6),
 
             // ---------- Average mood ----------
             Card(

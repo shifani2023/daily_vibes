@@ -9,6 +9,7 @@ import 'services/auth_service.dart';
 import 'services/journal_service.dart';
 import 'utils/constants.dart';
 import 'views/auth_gate.dart';
+import 'controllers/event_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,7 @@ class DailyVibesApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthController(AuthService())),
+        ChangeNotifierProvider(create: (_) => EventController()),
         ChangeNotifierProvider(
             create: (_) => JournalController(service: JournalService())),
       ],
